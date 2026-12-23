@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stuffy ID maker</title>
+<meta name="claude:search" content="Make an ID card for a stuffed animal or plushie. Fill in details, add your own headlines and a photo, pick a pastel or custom card colour, and save the card as an image.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf8fc;--panel:#fff;--ink:#3b3050;--soft:#756a88;--line:#d9d2e6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1f1b29;--panel:#2a2536;--ink:#f1ecfa;--soft:#b5abc8;--line:#4b4360;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1f1b29;--panel:#2a2536;--ink:#f1ecfa;--soft:#b5abc8;--line:#4b4360;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Nunito,system-ui,sans-serif;padding:24px 16px}
+h1{font:800 2rem/1.1 'Baloo 2',cursive;margin:0 auto 20px;max-width:1040px}
+main{max-width:1040px;margin:auto;display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:20px;padding:20px;display:grid;gap:14px}
+label,.label{display:grid;gap:5px;font-weight:700}
+input[type=text],input[type=date],select{width:100%;font:500 1rem Nunito,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:9px 11px}
+::placeholder{color:var(--soft);opacity:.65}
+.own{display:grid;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:10px 12px}
+.own input.head{font:700 1.5rem Caveat,cursive;border:0;border-bottom:2px dotted var(--soft);border-radius:0;background:transparent;padding:2px}
+button{font:700 1rem Nunito,sans-serif;cursor:pointer;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:99px;padding:9px 16px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:44px;height:44px;padding:0;position:relative;border:3px solid var(--panel)}
+.sw[aria-pressed=true]{outline:3px solid var(--ink)}
+.rain{background:conic-gradient(#ff8a8a,#ffd36b,#a5e887,#7fd0ff,#c4a1ff,#ff8a8a)}
+.rain input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible,.rain:focus-within{outline:3px solid #8f72d6;outline-offset:2px}
+.note{margin:0;color:var(--soft);font-size:.9rem}
+canvas,#fallback{width:100%;height:auto;display:block;border-radius:18px}
+.out{display:grid;gap:14px;position:sticky;top:env(safe-area-inset-top,0px)}
+@media(max-width:760px){.out{position:static}}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:13px}
+[hidden]{display:none!important}
+dialog{max-width:320px;border:0;border-radius:20px;padding:20px;background:var(--panel);color:var(--ink);text-align:center}
+dialog::backdrop{background:rgba(40,30,60,.45)}
+.chips{gap:6px}.chips button{font-size:.85rem;padding:5px 11px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input.ownTag[type=text]{order:1;width:10.5em;font:700 .85rem Nunito,sans-serif;border-radius:99px;padding:5px 11px;text-align:center}
+.chips input.ownTag[type=text]:not(:placeholder-shown){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#paws button{border-radius:12px;display:grid;justify-items:center;padding:6px;width:74px}
+</style>
+</head>
+<body>
+<h1>Stuffy ID maker</h1>
+<main>
+<div class="panel">
+<label>Name<input type="text" id="name" maxlength="40"></label>
+<label>Species<input type="text" id="species" maxlength="40" placeholder="Bear, bunny, octopus…"></label>
+<div class="label">Birthday<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><select id="day" aria-label="Birthday day"><option value="">Day</option></select><select id="month" aria-label="Birthday month"><option value="">Month</option></select></div></div>
+<label>Gender<select id="gender"><option value="">Leave blank</option><option>Male</option><option>Female</option><option>Nonbinary</option><option>FtM</option><option>MtF</option><option value="own">Write your own</option></select></label>
+<input type="text" id="genderOwn" maxlength="40" aria-label="Your own gender" placeholder="Write it here" hidden>
+<label>Owner name<input type="text" id="owner" maxlength="40"></label>
+<label>Special talents<input type="text" id="talents" maxlength="80" placeholder="Hugging, napping, keeping secrets…"></label>
+<div class="label">Personality<div class="row chips" id="tags"><input type="text" class="ownTag" maxlength="20" aria-label="Your own personality word 1" placeholder="Write your own"><input type="text" class="ownTag" maxlength="20" aria-label="Your own personality word 2" placeholder="Write your own"></div></div>
+<dialog id="limit"><p>That’s a lot of personality! You can pick up to 5. Tap one of your picks to remove it first.</p><form method="dialog"><button>Okay</button></form></dialog>
+<div class="label">Paw print<div class="row chips" id="paws"></div></div>
+<div id="customs" class="row" style="display:grid"></div>
+<button type="button" id="add">＋ Add another headline</button>
+<div class="label">Card colour<div class="row" id="colors">
+<button type="button" class="sw" data-c="#f8c8dc" style="background:#f8c8dc" aria-label="Pastel pink" aria-pressed="true"></button>
+<button type="button" class="sw" data-c="#bcd9f5" style="background:#bcd9f5" aria-label="Pastel blue" aria-pressed="false"></button>
+<button type="button" class="sw" data-c="#bdecd3" style="background:#bdecd3" aria-label="Minty green" aria-pressed="false"></button>
+<span class="sw rain" style="border-radius:99px;display:block" title="Your own colour"><input type="color" id="pick" value="#c9b6f2" aria-label="Choose your own colour"></span>
+</div></div>
+<label>Photo<input type="file" id="photo" accept="image/*"></label>
+<p class="note">🔒 Your photo stays on your own device. It is never uploaded.</p>
+<button type="button" id="remove" hidden>Remove photo</button>
+</div>
+<div class="out">
+<canvas id="card" width="1200" height="760" role="img" aria-label="Preview of the ID card"></canvas>
+<label id="zoomBox" hidden>Photo zoom<input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1"><span class="note">Drag the photo on the card to move it. You can also zoom with the mouse wheel.</span></label>
+<button type="button" class="go" id="save">Download ID as image</button>
+<p class="note" id="msg" role="status"></p>
+<img id="fallback" alt="Your finished ID card" hidden>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('card'),ctx=canvas.getContext('2d');
+let color='#f8c8dc',photo=null,count=0,paw='',ox=0,oy=0;
+const ideas=['Favourite show','Favourite snack','Favourite game'];
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+months.forEach(m=>$('month').add(new Option(m)));
+for(let i=1;i<=31;i++)$('day').add(new Option(i));
+$('month').addEventListener('change',()=>{
+  const m=$('month').selectedIndex,last=m===2?29:[4,6,9,11].includes(m)?30:31;
+  [...$('day').options].forEach((o,i)=>o.disabled=i>last);
+  if($('day').selectedIndex>last)$('day').value='';
+});
+
+function addCustom(){
+  const i=count++,d=document.createElement('div');
+  d.className='own';
+  d.innerHTML=`<input type="text" class="head" maxlength="30" placeholder="${ideas[i]}" aria-label="Your own headline ${i+1}"><input type="text" class="ans" maxlength="80" placeholder="Your answer" aria-label="Answer ${i+1}">`;
+  $('customs').append(d);
+  $('add').hidden=count>=3;
+}
+
+function wrap(text,max){
+  const lines=[];let line='';
+  for(const word of text.split(/\s+/)){
+    const test=line?line+' '+word:word;
+    if(ctx.measureText(test).width<=max){line=test;continue}
+    if(line)lines.push(line);
+    line='';
+    for(const ch of word){
+      if(ctx.measureText(line+ch).width>max){lines.push(line);line=''}
+      line+=ch;
+    }
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+
+function fields(){
+  const v=id=>$(id).value.trim();
+  const g=$('gender').value==='own'?v('genderOwn'):$('gender').value;
+  const b=v('day')&&v('month')?v('day')+' '+v('month'):'';
+  const list=[['Name',v('name')],['Species',v('species')],['Birthday',b],['Gender',g]];
+  document.querySelectorAll('.own').forEach((d,i)=>{
+    list.push([d.querySelector('.head').value.trim()||ideas[i],d.querySelector('.ans').value.trim()]);
+  });
+  list.splice(4,0,['Owner name',v('owner')]);
+  list.push(['Special talents',v('talents')]);
+  return list.filter(f=>f[1]);
+}
+
+function draw(){
+  const x=photo?500:80,width=1120-x,col=(width-30)/2,top=200;
+  const data=fields(),labelFont="700 26px Nunito,sans-serif";
+  const block=([head,val],w,size)=>{
+    ctx.font=labelFont;const h=wrap(head,w);
+    const font=`800 ${size}px 'Baloo 2',sans-serif`;ctx.font=font;
+    const v=wrap(val,w);
+    return{h,v,font,lh:size+8,height:h.length*32+v.length*(size+8)};
+  };
+  const items=[];let y=top;
+  if(data[0]&&data[0][0]==='Name'&&$('name').value.trim()){
+    const b=block(data.shift(),width,68);items.push({...b,x,y});y+=b.height+24;
+  }
+  for(let i=0;i<data.length;i+=2){
+    const pair=data.slice(i,i+2).map((f,j)=>({...block(f,col,38),x:x+j*(col+30),y}));
+    items.push(...pair);y+=Math.max(...pair.map(b=>b.height))+24;
+  }
+  const bottom=Math.max(items.length?y-24:top,photo?top+440:top);
+
+  const tags=[...document.querySelectorAll('#tags [aria-pressed=true]')].map(b=>b.textContent)
+    .concat([...document.querySelectorAll('.ownTag')].map(i=>i.value.trim()).filter(Boolean));
+  ctx.font="700 28px Nunito,sans-serif";
+  const room=paw?860:1040;let tx=0,ty=0;
+  const pills=tags.map(t=>{
+    const w=ctx.measureText(t).width+36;
+    if(tx+w>room){tx=0;ty+=58}
+    const p={t,w,x:tx,y:ty};tx+=w+10;return p;
+  });
+  const tagTop=bottom+50,end=pills.length?tagTop+ty+48:bottom;
+  const H=Math.max(700,end+80,paw?bottom+230:0);
+  canvas.height=H;
+  ctx.fillStyle=color;ctx.fillRect(0,0,1200,H);
+  const n=parseInt(color.slice(1),16);
+  const light=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>140;
+  ctx.fillStyle=light?'#3b3050':'#fff';
+  ctx.font="800 68px 'Baloo 2',sans-serif";
+  ctx.textBaseline='middle';ctx.fillText('Stuffy ID',60,88);
+  ctx.textBaseline='top';
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(40,160,1120,H-200,36);ctx.fill();
+  if(photo){
+    const w=380,h=440,s=Math.max(w/photo.width,h/photo.height)*+$('zoom').value;
+    const mx=Math.abs(photo.width*s-w)/2,my=Math.abs(photo.height*s-h)/2;
+    ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));
+    ctx.save();ctx.beginPath();ctx.roundRect(80,top,w,h,28);ctx.clip();
+    ctx.drawImage(photo,80+(w-photo.width*s)/2+ox,top+(h-photo.height*s)/2+oy,photo.width*s,photo.height*s);
+    ctx.restore();
+    ctx.strokeStyle=color;ctx.lineWidth=8;ctx.beginPath();ctx.roundRect(80,top,w,h,28);ctx.stroke();
+  }
+  for(const b of items){
+    let by=b.y;
+    ctx.font=labelFont;ctx.fillStyle='#756a88';
+    for(const l of b.h){ctx.fillText(l,b.x,by);by+=32}
+    ctx.font=b.font;ctx.fillStyle='#3b3050';
+    for(const l of b.v){ctx.fillText(l,b.x,by);by+=b.lh}
+  }
+  if(pills.length){
+    ctx.fillStyle=color;ctx.fillRect(80,bottom+24,1040,4);
+    ctx.font="700 28px Nunito,sans-serif";
+    for(const p of pills){
+      ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(80+p.x,tagTop+p.y,p.w,48,24);ctx.fill();
+      ctx.fillStyle=light?'#3b3050':'#fff';ctx.fillText(p.t,98+p.x,tagTop+p.y+9);
+    }
+  }
+  if(paw)drawPaw(ctx,paw,975,H-205,145,'#3b3050');
+}
+
+function drawPaw(c,type,x,y,size,fill){
+  c.save();c.translate(x,y);c.scale(size/100,size/100);c.fillStyle=fill;
+  const e=(cx,cy,rx,ry,r=0)=>{c.beginPath();c.ellipse(cx,cy,rx,ry,r*Math.PI/180,0,7);c.fill()};
+  const claw=(cx,cy,r=0)=>e(cx,cy,2,5,r);
+  const toes=(list,claws)=>list.forEach(([cx,cy,rx,ry,r])=>{
+    e(cx,cy,rx,ry,r);
+    if(claws){const a=r*Math.PI/180,d=ry+7;claw(cx+Math.sin(a)*d,cy-Math.cos(a)*d,r)}
+  });
+  const four=(rx,ry,dx=0)=>[[18+dx,48,rx,ry,-28],[38,28,rx,ry,-8],[62,28,rx,ry,8],[82-dx,48,rx,ry,28]];
+  const cat=(s)=>{e(50,70,22*s,16*s);e(34,78,11*s,11*s);e(66,78,11*s,11*s);e(50,82,11*s,9*s)};
+  const dog=(w,top,low)=>{c.beginPath();c.moveTo(50,top);c.bezierCurveTo(50+w/2,top,50+w,low,50+w/2,low);c.quadraticCurveTo(50,low-10,50-w/2,low);c.bezierCurveTo(50-w,low,50-w/2,top,50,top);c.fill()};
+  const five=[[16,42,8,10,-30],[31,27,9,11,-15],[50,22,9,11,0],[69,27,9,11,15],[84,42,8,10,30]];
+  if(type==='Bear'){toes(five,true);e(50,68,32,22)}
+  if(type==='Panda'){toes(five,true);e(50,64,29,19);e(22,80,8,11,35)}
+  if(type==='Lion'){toes(four(11,14));cat(1.15)}
+  if(type==='Tiger'){toes(four(10,16,-3));cat(1.05)}
+  if(type==='Cat'){toes(four(9,11,6));cat(.9)}
+  if(type==='Dog'){toes(four(10,13),true);dog(34,48,86)}
+  if(type==='Wolf'){toes(four(9,16,6),true);dog(28,46,90)}
+  if(type==='Fox'){toes(four(7,11,9),true);dog(21,54,82)}
+  if(type==='Bunny'){toes([[28,34,7,14,-18],[42,20,7,15,-5],[58,20,7,15,5],[72,34,7,14,18]]);e(50,68,19,29)}
+  if(type==='Elephant'){[[22,30],[40,17],[60,17],[78,30]].forEach(([a,b])=>e(a,b,9,6));e(50,60,36,34)}
+  if(type==='Monkey'){[[30,28,-10],[44,21,-3],[58,21,3],[72,28,10]].forEach(([a,b,r])=>e(a,b,6,19,r));e(51,63,24,25);e(19,61,7,18,-50)}
+  if(type==='Horse'){
+    e(50,50,38,42);c.fillStyle='#fff';
+    c.beginPath();c.moveTo(50,46);c.lineTo(75,96);c.lineTo(25,96);c.fill();
+    c.fillStyle=fill;c.beginPath();c.moveTo(50,62);c.lineTo(61,88);c.lineTo(50,83);c.lineTo(39,88);c.fill();
+  }
+  if(type==='Deer'){
+    for(const k of [-1,1]){
+      c.beginPath();c.moveTo(50+k*5,8);c.bezierCurveTo(50+k*30,30,50+k*42,72,50+k*26,88);
+      c.bezierCurveTo(50+k*14,98,50+k*3,86,50+k*4,70);c.closePath();c.fill();
+    }
+  }
+  c.restore();
+}
+
+function update(){
+  $('genderOwn').hidden=$('gender').value!=='own';
+  $('fallback').hidden=true;$('msg').textContent='';
+  draw();
+}
+
+function setColor(c,el){
+  color=c;
+  document.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',s===el));
+  update();
+}
+
+document.querySelector('.panel').addEventListener('input',e=>{if(e.target.id!=='photo'&&e.target.id!=='pick')update()});
+$('add').onclick=()=>{addCustom();update()};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>setColor(b.dataset.c,b));
+$('pick').oninput=e=>setColor(e.target.value,e.target.parentNode);
+$('photo').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{photo=img;URL.revokeObjectURL(url);ox=oy=0;$('zoom').value=1;$('remove').hidden=$('zoomBox').hidden=false;update()};
+  img.onerror=()=>{URL.revokeObjectURL(url);$('msg').textContent="That photo couldn't be opened. Try a JPG or PNG."};
+  img.src=url;
+};
+$('remove').onclick=()=>{photo=null;$('photo').value='';$('remove').hidden=$('zoomBox').hidden=true;canvas.style.cursor='';update()};
+
+let drag=null;
+const point=e=>{const r=canvas.getBoundingClientRect(),k=canvas.width/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k}};
+const onPhoto=p=>photo&&p.x>=80&&p.x<=460&&p.y>=200&&p.y<=640;
+canvas.addEventListener('pointerdown',e=>{
+  const p=point(e);if(e.button!==0||!onPhoto(p))return;
+  drag=p;canvas.setPointerCapture(e.pointerId);e.preventDefault();canvas.style.cursor='grabbing';
+});
+canvas.addEventListener('pointermove',e=>{
+  const p=point(e);
+  if(!drag){canvas.style.cursor=onPhoto(p)?'grab':'';return}
+  ox+=p.x-drag.x;oy+=p.y-drag.y;drag=p;update();
+});
+canvas.addEventListener('lostpointercapture',()=>{drag=null;canvas.style.cursor=''});
+canvas.addEventListener('touchstart',e=>{if(onPhoto(point(e.touches[0])))e.preventDefault()},{passive:false});
+canvas.addEventListener('wheel',e=>{
+  if(!onPhoto(point(e)))return;
+  e.preventDefault();$('zoom').value=+$('zoom').value*(e.deltaY<0?1.08:1/1.08);update();
+},{passive:false});
+$('zoom').oninput=update;
+
+const downloads=window.claude?.use?window.claude.use('downloads'):null;
+function showFallback(){
+  $('fallback').src=canvas.toDataURL('image/png');$('fallback').hidden=false;
+  $('msg').textContent='Press and hold (or right-click) the image below to save it.';
+}
+$('save').onclick=()=>canvas.toBlob(async blob=>{
+  const filename='stuffy-id.png';
+  if(downloads){
+    const d=await downloads;
+    if(!d)return showFallback();
+    try{await d.save({filename,data:blob})}catch(e){showFallback()}
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+},'image/png');
+
+const chip=(parent,label,onClick)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>onClick(b);$(parent).append(b);return b;
+};
+['Cuddly','Sleepy','Mischievous','Brave','Shy','Silly','Gentle','Curious','Cheeky','Kind','Loyal','Adventurous','Dramatic','Grumpy','Cheerful','Clever','Clumsy','Snack lover','Good listener','Chaotic'].forEach(t=>chip('tags',t,b=>{
+  const on=b.getAttribute('aria-pressed')==='true';
+  if(!on&&$('tags').querySelectorAll('[aria-pressed=true]').length>=5){$('limit').showModal();return}
+  b.setAttribute('aria-pressed',!on);update();
+}));
+['Bear','Lion','Tiger','Fox','Dog','Wolf','Cat','Bunny','Panda','Elephant','Monkey','Horse','Deer'].forEach(name=>{
+  const b=chip('paws',name,b=>{
+    paw=paw===name?'':name;
+    [...$('paws').children].forEach(a=>a.setAttribute('aria-pressed',a===b&&paw!==''));
+    update();
+  });
+  const icon=document.createElement('canvas');icon.width=icon.height=80;icon.style.cssText='width:40px;height:40px;background:#fff;border-radius:8px';
+  drawPaw(icon.getContext('2d'),name,4,4,72,'#3b3050');b.prepend(icon);
+});
+addCustom();draw();
+Promise.all([document.fonts.load("800 44px 'Baloo 2'"),document.fonts.load("700 28px Nunito")]).then(draw,draw);
+</script>
+</body>
+</html>
